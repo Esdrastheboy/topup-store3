@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TopUp Store</title>
+<style>
+:root{--b:#0759bd;--d:#07346f;--p:#eaf3ff;--ink:#17243a;--muted:#65758b;--line:#dce6f2}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(125deg,var(--d),#0878e8);color:white;padding:18px 16px}
+.wrap,main{max-width:1050px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:25px;font-weight:900}.logo span{color:#b8dcff}.tag{font-size:13px;color:#e1efff;margin-top:5px}
+button{border:0;border-radius:10px;padding:10px 13px;font-weight:bold;cursor:pointer}.creatorBtn{background:white;color:var(--d)}
+.hero{padding:28px 0 10px}.hero h1{font-size:clamp(26px,5vw,38px);margin:0 0 8px}.hero p{color:#e4f1ff;line-height:1.5;margin:0}
+.test{display:inline-block;background:#fff0c7;color:#755000;padding:7px 11px;border-radius:20px;font-size:11px;font-weight:bold;margin-top:13px}
+main{padding:20px 14px}.section{margin-bottom:20px}.section h2,.panel h2{margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.filter{border:1px solid var(--line);background:white;color:var(--d);border-radius:25px}.filter.active{background:var(--b);color:white}
+.grid,.adminGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 20px #183c640b}
+.gameIcon{height:85px;border-radius:12px;background:linear-gradient(135deg,#e2efff,#f4f8ff);display:grid;place-items:center;font-size:38px;margin-bottom:12px}
+.card h3{margin:0 0 5px}.pack{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #edf1f6;padding:11px 0;font-size:13px}
+.price{font-weight:800;color:var(--b);white-space:nowrap}.btn{background:var(--b);color:white}.secondary{background:var(--p);color:var(--d)}
+.panel{margin-bottom:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}
+input{width:100%;padding:12px;border:1px solid #cbd8e7;border-radius:9px;font-size:15px}
+.cartrow,.orderrow{padding:10px 0;border-bottom:1px solid #edf1f6;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.notice{background:#fff8e6;border:1px solid #eed99d;color:#70520a;padding:12px;border-radius:11px;font-size:13px;line-height:1.5}
+.creator{display:none}.creator.show{display:block}.adminItem{border:1px solid var(--line);padding:12px;border-radius:11px;background:#fff}
+.adminItem strong{display:block;margin-bottom:5px}.adminItem input{margin-top:7px}
+footer{text-align:center;padding:25px;color:#7b8ba0;font-size:12px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.top{align-items:flex-start}.creatorBtn{font-size:12px;padding:9px}.hero{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div><div class="logo">TOPUP <span>STORE</span></div><div class="tag">Tes jeux, tes recharges, simplement.</div></div><button class="creatorBtn" id="creatorToggle">Espace créateur ⚙</button></div>
+<div class="hero"><h1>Recharge tes jeux préférés</h1><p>Choisis un jeu, sélectionne ton pack et prépare ta commande.</p><span class="test">MODE DÉMONSTRATION — AUCUN TOP-UP RÉEL</span></div>
+</div></header>
+<main>
+<section class="section"><h2>Catalogue des jeux</h2><p class="muted">Prix de vente de démonstration, modifiables dans l'espace créateur. Le catalogue n'est pas synchronisé en direct avec Flexshop.</p><div class="filters" id="filters"></div><div class="grid" id="catalog"></div></section>
+<section class="panel"><h2>Mon panier</h2><div id="cart"><p class="muted">Ton panier est vide. Choisis un pack.</p></div>
+<div class="two"><div><label for="playerId">Player ID / identifiant du joueur</label><input id="playerId" maxlength="40" placeholder="Ton identifiant de jeu"></div><div><label for="payment">Mode de paiement (simulation)</label><select id="payment" style="width:100%;padding:12px;border:1px solid #cbd8e7;border-radius:9px"><option>MonCash (simulation)</option><option>NatCash (simulation)</option></select></div></div>
+<button class="btn" id="placeOrder" style="width:100%;margin-top:14px">Simuler ma commande</button><p class="muted">Ne saisis jamais ton mot de passe de jeu, ton PIN de paiement ni un code SMS.</p><div id="orderMessage" class="notice" hidden></div></section>
+<section class="panel"><h2>Mes commandes de démonstration</h2><div id="orders" class="muted">Aucune commande.</div></section>
+<section class="panel creator" id="creatorPanel"><h2>Espace créateur</h2>
+<div class="notice"><b>Limite importante :</b> cet espace n'est pas privé ni protégé par mot de passe. Les changements sont enregistrés uniquement dans le navigateur de la personne qui les fait. N'y mets aucune clé API ou donnée sensible. Un vrai espace administrateur nécessite un serveur avec authentification sécurisée.</div>
+<h3>Modifier les prix de vente (HTG)</h3><div class="adminGrid" id="priceEditor"></div>
+<button class="btn" id="savePrices" style="margin-top:12px">Enregistrer les prix sur cet appareil</button> <button class="secondary" id="resetPrices" style="margin-top:12px">Réinitialiser les prix</button>
+<h3 style="margin-top:22px">Résumé des commandes test</h3><div id="creatorOrders" class="muted">Aucune commande test.</div></section>
+<div class="notice">Prototype pédagogique : aucun paiement n'est encaissé et aucune recharge n'est envoyée à Flexshop ou aux jeux. Les tarifs sont des propositions, pas des prix fournisseur vérifiés.</div>
+</main><footer>TopUp Store · Prototype de démonstration</footer>
+<script>
+const products=[
+{id:"ff",name:"Free Fire",category:"Battle Royale",icon:"🔥",packs:[["ff110","110 diamants",165],["ff341","341 diamants",500],["ff572","572 diamants",825],["ff1166","1 166 diamants",1700],["ff2398","2 398 diamants",3100],["ff6160","6 160 diamants",8000]]},
+{id:"pubg",name:"PUBG Mobile",category:"Battle Royale",icon:"🎯",packs:[["pubg60","60 UC",200],["pubg325","325 UC",1050],["pubg660","660 UC",1850],["pubg1800","1 800 UC",4500],["pubg3850","3 850 UC",9500]]},
+{id:"bs",name:"Blood Strike",category:"Battle Royale",icon:"⚡",packs:[["bs1","Pack de base",250],["bs2","Pack moyen",650],["bs3","Grand pack",1300]]},
+{id:"ef",name:"eFootball",category:"Sports",icon:"⚽",packs:[["ef130","130 pièces",250],["ef300","300 pièces",600],["ef550","550 pièces",950],["ef750","750 pièces",1400],["ef1040","1 040 pièces",1800]]},
+{id:"ml",name:"Mobile Legends",category:"MOBA",icon:"🛡️",packs:[["ml86","86 diamants",300],["ml172","172 diamants",550],["ml257","257 diamants",850]]},
+{id:"apple",name:"Apple Gift Card",category:"Cartes cadeaux",icon:"🎁",packs:[["ap5","Carte 5 USD",1000],["ap10","Carte 10 USD",2000],["ap25","Carte 25 USD",5000]]}
+];
+const base={};products.forEach(p=>p.packs.forEach(v=>base[v[0]]=v[2]));
+function getPrices(){try{return {...base,...JSON.parse(localStorage.getItem("tus_prices")||"{}")}}catch(e){return {...base}}}
+let prices=getPrices(),cart=[],active="Tous";
+const categories=["Tous",...new Set(products.map(p=>p.category))];
+function el(tag,cls,txt){let n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function renderFilters(){let root=document.getElementById("filters");root.innerHTML="";categories.forEach(c=>{let b=el("button","filter"+(active===c?" active":""),c);b.onclick=()=>{active=c;renderFilters();renderCatalog()};root.append(b)})}
+function renderCatalog(){let root=document.getElementById("catalog");root.innerHTML="";products.filter(p=>active==="Tous"||p.category===active).forEach(p=>{let card=el("article","card"),ic=el("div","gameIcon",p.icon);card.append(ic,el("h3","",p.name),el("p","muted",p.category));p.packs.forEach(v=>{let row=el("div","pack"),left=el("span","",v[1]),price=el("span","price",(prices[v[0]]||v[2])+" HTG"),b=el("button","btn","Ajouter");b.onclick=()=>{cart.push({game:p.name,pack:v[1],id:v[0],price:Number(prices[v[0]]||v[2])});renderCart()};row.append(left,price,b);card.append(row)});root.append(card)})}
+function renderCart(){let root=document.getElementById("cart");root.innerHTML="";if(!cart.length){root.append(el("p","muted","Ton panier est vide. Choisis un pack."));return}cart.forEach((x,i)=>{let row=el("div","cartrow"),desc=el("span","",x.game+" — "+x.pack+" · "+x.price+" HTG"),b=el("button","secondary","Retirer");b.onclick=()=>{cart.splice(i,1);renderCart()};row.append(desc,b);root.append(row)});root.append(el("p","", "Total : "+cart.reduce((s,x)=>s+x.price,0)+" HTG"))}
+function orders(){try{return JSON.parse(localStorage.getItem("tus_orders")||"[]")}catch(e){return []}}
+function renderOrders(){let list=orders();["orders","creatorOrders"].forEach(id=>{let root=document.getElementById(id);root.innerHTML="";if(!list.length){root.textContent="Aucune commande test.";return}list.forEach(o=>root.append(el("div","orderrow",o.ref+" · "+o.items+" · "+o.total+" HTG · "+o.status)))})}
+function renderEditor(){let root=document.getElementById("priceEditor");root.innerHTML="";products.forEach(p=>p.packs.forEach(v=>{let box=el("div","adminItem"),name=el("strong","",p.name+" — "+v[1]),label=el("label","","Prix de vente (HTG)"),input=el("input");input.type="number";input.min="1";input.step="1";input.value=prices[v[0]]||v[2];input.dataset.pack=v[0];box.append(name,label,input);root.append(box)}))}
+document.getElementById("placeOrder").onclick=()=>{let player=document.getElementById("playerId").value.trim(),msg=document.getElementById("orderMessage");msg.hidden=false;if(!cart.length){msg.textContent="Ajoute d'abord un pack.";return}if(player.length<5){msg.textContent="Entre un Player ID d'au moins 5 caractères.";return}let total=cart.reduce((s,x)=>s+x.price,0),list=orders(),ref="TEST-"+Date.now().toString().slice(-7);list.unshift({ref,items:cart.map(x=>x.game+" "+x.pack).join(", "),total,status:"Simulation uniquement"});localStorage.setItem("tus_orders",JSON.stringify(list.slice(0,30)));msg.textContent="Commande de démonstration créée : "+ref+". Aucun paiement ni top-up réel n'a été effectué.";cart=[];document.getElementById("playerId").value="";renderCart();renderOrders()};
+document.getElementById("creatorToggle").onclick=()=>{let p=document.getElementById("creatorPanel");p.classList.toggle("show");if(p.classList.contains("show")){renderEditor();p.scrollIntoView({behavior:"smooth"})}};
+document.getElementById("savePrices").onclick=()=>{document.querySelectorAll("[data-pack]").forEach(i=>{let n=Number(i.value);if(n>0)prices[i.dataset.pack]=Math.round(n)});localStorage.setItem("tus_prices",JSON.stringify(prices));renderCatalog();alert("Prix enregistrés sur cet appareil uniquement.")};
+document.getElementById("resetPrices").onclick=()=>{prices={...base};localStorage.removeItem("tus_prices");renderEditor();renderCatalog()};
+renderFilters();renderCatalog();renderCart();renderOrders();
+</script></body></html>
